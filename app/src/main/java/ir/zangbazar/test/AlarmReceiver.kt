@@ -1,46 +1,42 @@
 package ir.zangbazar.test
 
-import android.content.BroadcastReceiver
+import android.Manifest
+import android.app.BroadcastReceiver
+import android.app.Notification
+import android.app.NotificationManager
+import android.content.BroadcastReceiver.PendingResult
 import android.content.Context
 import android.content.Intent
-import android.app.NotificationManager
-import android.app.NotificationChannel
-import android.app.Notification
+import android.content.pm.PackageManager
 import android.os.Build
 
 class AlarmReceiver : BroadcastReceiver() {
 
     override fun onReceive(context: Context, intent: Intent?) {
 
+        if (Build.VERSION.SDK_INT >= 33 &&
+            context.checkSelfPermission(
+                Manifest.permission.POST_NOTIFICATIONS
+            ) != PackageManager.PERMISSION_GRANTED
+        ) {
+            return
+        }
+
         val channelId = "zang_test_channel"
+
+        val notification = Notification.Builder(
+            context,
+            channelId
+        )
+            .setContentTitle("زنگ بازار")
+            .setContentText("یک دقیقه گذشت؛ اعلان آزمایشی شما رسید!")
+            .setSmallIcon(android.R.drawable.ic_dialog_info)
+            .setAutoCancel(true)
+            .build()
 
         val manager = context.getSystemService(
             Context.NOTIFICATION_SERVICE
         ) as NotificationManager
-
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-            val channel = NotificationChannel(
-                channelId,
-                "هشدارهای زنگ بازار",
-                NotificationManager.IMPORTANCE_HIGH
-            )
-            channel.enableVibration(true)
-            manager.createNotificationChannel(channel)
-        }
-
-        val builder = if (Build.VERSION.SDK_INT >= 26) {
-            Notification.Builder(context, channelId)
-        } else {
-            @Suppress("DEPRECATION")
-            Notification.Builder(context)
-        }
-
-        val notification = builder
-            .setContentTitle("زنگ بازار")
-            .setContentText("این اعلان یک دقیقه‌ای آزمایشی است")
-            .setSmallIcon(android.R.drawable.ic_dialog_info)
-            .setAutoCancel(true)
-            .build()
 
         manager.notify(2002, notification)
     }
